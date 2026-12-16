@@ -1,17 +1,24 @@
 const folderName = "smartphones";
 let products;
+
 fetch(`data/${folderName}/products.json`).then(res => res.json()).then(data => {
   console.log(data);
   products = data.products;
+  afficherProducts(products);
+});
 
   // Ecrivez ici le code à exécuter pour afficher les produits dans la page HTML
-  displayProducts(products);
-});
+ 
+let conteneur = document.querySelector("#productsContainer");
+console.log(conteneur);
+
 function createProductCard(product) {
-  return `
+  const carte = `
     <article class="product-card">
       <div class="product-image">
-        <img src="${product.thumbnail}" alt="${product.title}, vue de face">
+        <a href="product.html?id=${product.id}">
+          <img src="${product.thumbnail}" alt="${product.title}, vue de face">
+        </a>
         <div class="favorite-button-wrapper hidden">
           <button class="favorite-button" type="button" aria-label="Ajouter ${product.title} aux favoris">
             <i class="fa-regular fa-heart" aria-hidden="true"></i>
@@ -21,7 +28,9 @@ function createProductCard(product) {
       </div>
       <div class="product-info">
         <p class="product-brand">${product.brand}</p>
-        <h3>${product.title}</h3>
+        <a href="product.html?id=${product.id}">
+          <h3>${product.title}</h3>
+        </a>
         <p class="product-description">${product.description}</p>
         <div class="product-meta flex align-center space-between">
           <span class="product-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> ${product.rating}</span>
@@ -31,21 +40,28 @@ function createProductCard(product) {
       </div>
     </article>
   `;
+  return carte;
 }
 
-function displayProducts(productsList) {
-  const container = document.querySelector("#productsContainer");
-  container.innerHTML = "";
+function afficherProducts(products) {
+  conteneur.innerHTML = '';
 
-  productsList.forEach(product => {
-    container.innerHTML += createProductCard(product);
+  products.forEach(product => {
+    const carte = createProductCard(product);
+    conteneur.insertAdjacentHTML('beforeend', carte);
   });
 
-  const favoriteButtons = document.querySelectorAll(".favorite-button");
-  favoriteButtons.forEach(button => {
-    button.addEventListener("click", () => {
-      const card = button.closest(".product-card");
-      card.classList.toggle("is-favorite");
+  activerFavoris();
+}
+
+function activerFavoris() {
+  let boutons = document.querySelectorAll('.favorite-button');
+  console.log(boutons);
+  
+  boutons.forEach(bouton => {
+    bouton.addEventListener('click', function() {
+      let carte = bouton.closest('.product-card');
+      carte.classList.toggle('is-favorite');
     });
   });
 }
