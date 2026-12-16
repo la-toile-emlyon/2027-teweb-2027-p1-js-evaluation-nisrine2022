@@ -65,3 +65,54 @@ function activerFavoris() {
     });
   });
 }
+
+let selectTri = document.querySelector('#sort-products');
+let inputPrixMax = document.querySelector('#max-price');
+let textePrixMax = document.querySelector('.control-hint');
+let inputRecherche = document.querySelector('#search-products');
+let checkboxesMarques = document.querySelectorAll('.brand-options input[type="checkbox"]');
+
+function filtrerEtTrier() {
+  let resultat = [...products];
+
+  let texte = inputRecherche.value.toLowerCase();
+  if (texte !== '') {
+    resultat = resultat.filter(p => p.title.toLowerCase().includes(texte));
+  }
+
+  let marquesCochees = [];
+  checkboxesMarques.forEach(cb => {
+    if (cb.checked) {
+      marquesCochees.push(cb.value.toLowerCase());
+    }
+  });
+  if (marquesCochees.length > 0) {
+    resultat = resultat.filter(p => marquesCochees.includes(p.brand.toLowerCase()));
+  }
+
+  let prixMax = Number(inputPrixMax.value);
+  textePrixMax.textContent = `(${prixMax} €)`;
+  resultat = resultat.filter(p => p.price <= prixMax);
+
+  let tri = selectTri.value;
+  if (tri === 'price-ascending') {
+    resultat.sort((a, b) => a.price - b.price);
+  } else if (tri === 'price-descending') {
+    resultat.sort((a, b) => b.price - a.price);
+  } else if (tri === 'rating-ascending') {
+    resultat.sort((a, b) => a.rating - b.rating);
+  } else if (tri === 'rating-descending') {
+    resultat.sort((a, b) => b.rating - a.rating);
+  } else if (tri === 'alphabetical') {
+    resultat.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  afficherProducts(resultat);
+}
+
+selectTri.addEventListener('change', filtrerEtTrier);
+inputPrixMax.addEventListener('input', filtrerEtTrier);
+inputRecherche.addEventListener('input', filtrerEtTrier);
+checkboxesMarques.forEach(cb => {
+  cb.addEventListener('change', filtrerEtTrier);
+});

@@ -9,30 +9,35 @@ fetch("data/smartphones/products.json")
     console.log(product)
 
 // ÉCRIRE VOTRE JS ICI
-if (product) {
-      // Titre de l'onglet et fil d'Ariane
-      document.title = `${product.title} – La Toile`;
-      document.querySelector(".product-breadcrumb li[aria-current='page']").textContent = product.title;
-
-      // Image principale et miniatures
-      const mainImg = document.querySelector(".product-main-image img");
-      mainImg.src = product.images[0] || product.thumbnail;
-      mainImg.alt = `${product.title}, vue principale`;
-
-      const thumbnailsContainer = document.querySelector(".product-thumbnails");
-      thumbnailsContainer.innerHTML = "";
-      product.images.forEach((imgUrl, index) => {
-        thumbnailsContainer.innerHTML += `<img src="${imgUrl}" alt="${product.title}, vue ${index + 1}">`;
-      });
-
-      // Infos principales (marque, titre, note, prix, stock, description, référence)
-      document.querySelector(".product-brand").textContent = product.brand;
-      document.querySelector("#product-title").textContent = product.title;
-      document.querySelector(".product-rating span:last-child").textContent = `${product.rating} / 5`;
-      document.querySelector(".product-price").textContent = `${product.price} €`;
-      document.querySelector(".product-availability").innerHTML = `<i class="fa-solid fa-circle-check" aria-hidden="true"></i> En stock – ${product.stock} disponibles`;
-      document.querySelector(".product-short-description").textContent = product.description;
-      document.querySelector(".product-reference").textContent = `Référence produit : ${product.id}`;
-    }
-
+afficherProduct(product);
 });
+
+function afficherProduct(product) {
+  let conteneur = document.querySelector('.product-detail');
+
+  let carte = `
+    <div class="product-gallery">
+      <div class="product-main-image">
+        <img src="${product.thumbnail}" alt="${product.title}, vue de face">
+      </div>
+    </div>
+
+    <div class="product-summary">
+      <p class="product-brand">${product.brand}</p>
+      <h1 id="product-title">${product.title}</h1>
+      <div class="product-rating flex align-center">
+        <span><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+        <span>${product.rating} / 5</span>
+      </div>
+      <p class="product-price">${product.price} €</p>
+      <p class="product-availability">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> En stock – ${product.stock} disponibles
+      </p>
+      <p class="product-short-description">${product.description}</p>
+      <p class="product-reference">Référence produit : ${product.id}</p>
+    </div>
+  `;
+
+  conteneur.innerHTML = '';
+  conteneur.insertAdjacentHTML('beforeend', carte);
+} 
